@@ -174,6 +174,8 @@ namespace GHelper
             buttonUltimate.Click += ButtonUltimate_Click;
             buttonOptimized.Click += ButtonOptimized_Click;
             buttonStopGPU.Click += ButtonStopGPU_Click;
+            buttonDGPU.Click += ButtonDGPU_Click;
+            buttonDGPU.BorderColor = colorEco;
             pictureGPU.Click += PictureGPU_Click;
 
             VisibleChanged += SettingsForm_VisibleChanged;
@@ -716,6 +718,7 @@ namespace GHelper
             sensorTimer.Enabled = this.Visible || sensorsAlways;
             if (this.Visible)
             {
+                if (buttonDGPU.Visible) RefreshDGpuButton();
                 Task.Run((Action)RefreshPeripheralsBattery);
                 updateControl.CheckForUpdates();
             }
@@ -1669,6 +1672,56 @@ namespace GHelper
             gpuControl.KillGPUApps();
         }
 
+        bool dGpuBusy = false;
+
+        private async void ButtonDGPU_Click(object? sender, EventArgs e)
+        {
+            if (dGpuBusy) return;
+            dGpuBusy = true;
+            ButtonEnabled(buttonDGPU, false);
+
+            try
+            {
+                bool? enabled = await Task.Run(DGpuDeviceControl.GetStatus);
+                if (enabled is null) return;
+
+                buttonDGPU.Text = enabled == true ? "Turning off..." : "Turning on...";
+                bool ok = await Task.Run(() => DGpuDeviceControl.SetEnabled(enabled != true));
+
+                if (!ok)
+                    MessageBox.Show(enabled == true
+                        ? "Couldn't turn off the dGPU. Close apps using it (games, Steam, Discord) or press \"Stop GPU applications\", then try again."
+                        : "Couldn't turn on the dGPU.",
+                        "dGPU", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                dGpuBusy = false;
+                ButtonEnabled(buttonDGPU, true);
+                RefreshDGpuButton();
+            }
+        }
+
+        public async void RefreshDGpuButton()
+        {
+            bool? enabled = await Task.Run(DGpuDeviceControl.GetStatus);
+            if (InvokeRequired) { Invoke(() => ApplyDGpuButton(enabled)); return; }
+            ApplyDGpuButton(enabled);
+        }
+
+        private void ApplyDGpuButton(bool? enabled)
+        {
+            if (enabled is null)
+            {
+                buttonDGPU.Visible = false;
+                return;
+            }
+            if (dGpuBusy) return;
+            buttonDGPU.Activated = enabled == false;
+            buttonDGPU.Text = enabled == true ? "dGPU: On" : "dGPU: Off";
+            buttonDGPU.AccessibleName = buttonDGPU.Text;
+        }
+
         public async void RefreshSensors(bool force = false)
         {
             int throttle = (!Visible && sensorsAlways) ? 6000 : 2000;
@@ -1891,6 +1944,9 @@ namespace GHelper
                 menuEco.Visible = buttonEco.Visible = false;
                 menuOptimized.Visible = buttonOptimized.Visible = false;
                 buttonStopGPU.Visible = true;
+                // No ASUS Eco mode: offer a Device Manager based dGPU on/off toggle instead
+                buttonDGPU.Visible = true;
+                RefreshDGpuButton();
                 tableGPU.ColumnCount = 3;
                 tableScreen.ColumnCount = 3;
             }
@@ -1916,6 +1972,11 @@ namespace GHelper
             buttonUltimate.Visible = false;
             buttonOptimized.Visible = false;
             buttonStopGPU.Visible = true;
+            if (gpuExists)
+            {
+                buttonDGPU.Visible = true;
+                RefreshDGpuButton();
+            }
 
             tableGPU.ColumnCount = 0;
 
