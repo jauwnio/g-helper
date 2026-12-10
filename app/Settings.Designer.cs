@@ -71,6 +71,7 @@ namespace GHelper
             buttonOverlayAlly = new RButton();
             tableGPU = new TableLayoutPanel();
             buttonStopGPU = new RButton();
+            buttonDGPU = new RButton();
             buttonEco = new RButton();
             buttonStandard = new RButton();
             buttonXGM = new RButton();
@@ -812,6 +813,7 @@ namespace GHelper
             tableGPU.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
             tableGPU.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
             tableGPU.Controls.Add(buttonStopGPU, 0, 0);
+            tableGPU.Controls.Add(buttonDGPU, 1, 0);
             tableGPU.Controls.Add(buttonEco, 0, 0);
             tableGPU.Controls.Add(buttonStandard, 1, 0);
             tableGPU.Controls.Add(buttonXGM, 2, 0);
@@ -850,6 +852,30 @@ namespace GHelper
             buttonStopGPU.TextImageRelation = TextImageRelation.ImageAboveText;
             buttonStopGPU.UseVisualStyleBackColor = false;
             buttonStopGPU.Visible = false;
+            //
+            // buttonDGPU
+            //
+            buttonDGPU.Activated = false;
+            buttonDGPU.BackColor = SystemColors.ControlLightLight;
+            buttonDGPU.BorderColor = Color.Transparent;
+            buttonDGPU.BorderRadius = 5;
+            buttonDGPU.CausesValidation = false;
+            buttonDGPU.Dock = DockStyle.Top;
+            buttonDGPU.FlatAppearance.BorderSize = 0;
+            buttonDGPU.FlatStyle = FlatStyle.Flat;
+            buttonDGPU.ForeColor = SystemColors.ControlText;
+            buttonDGPU.Image = Properties.Resources.icons8_video_card_32;
+            buttonDGPU.ImageAlign = ContentAlignment.BottomCenter;
+            buttonDGPU.Location = new Point(200, 4);
+            buttonDGPU.Margin = new Padding(4);
+            buttonDGPU.Name = "buttonDGPU";
+            buttonDGPU.Secondary = false;
+            buttonDGPU.Size = new Size(188, 120);
+            buttonDGPU.TabIndex = 4;
+            buttonDGPU.Text = "dGPU: On";
+            buttonDGPU.TextImageRelation = TextImageRelation.ImageAboveText;
+            buttonDGPU.UseVisualStyleBackColor = false;
+            buttonDGPU.Visible = false;
             // 
             // buttonEco
             // 
@@ -2217,6 +2243,7 @@ namespace GHelper
         private Label labelBatteryTitle;
         private Panel panelStartup;
         private RButton buttonStopGPU;
+        private RButton buttonDGPU;
         private TableLayoutPanel tableButtons;
         private Panel panelPeripherals;
         private TableLayoutPanel tableLayoutPeripherals;
